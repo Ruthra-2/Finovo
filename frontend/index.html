@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finovo — AI Budget Planner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>Finovo</div>
+  <div class="topbar-right" id="topbarRight" hidden>
+    <span id="userLabel"></span>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- ============ LOGIN / SIGN UP ============ -->
+<main id="setupView" class="container narrow" hidden>
+  <h1>Plan your money with AI</h1>
+  <p class="muted">Create an account to track expenses and goals, and get an AI budget plan.</p>
+
+  <div class="tabs" id="authTabs">
+    <button data-auth="signup" class="active" type="button">Sign up</button>
+    <button data-auth="login" type="button">Log in</button>
+  </div>
+
+  <form id="signupForm" class="card">
+    <label>Your name<input name="name" required maxlength="60" autocomplete="name" placeholder="e.g. Ruth"></label>
+    <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+    <label>Password (8–72 characters)<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <div class="row">
+      <label>Monthly income<input name="monthly_income" type="number" min="1" step="any" required placeholder="30000"></label>
+      <label>Currency
+        <select name="currency">
+          <option>INR</option><option>USD</option><option>EUR</option><option>GBP</option>
+        </select>
+      </label>
+    </div>
+    <button class="btn btn-primary" type="submit">Create account</button>
+  </form>
+
+  <form id="loginForm" class="card" hidden>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary" type="submit">Log in</button>
+  </form>
+</main>
+
+<!-- ============ APP ============ -->
+<main id="appView" class="container" hidden>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="expenses">Expenses</button>
+    <button data-tab="goals">Goals</button>
+    <button data-tab="plan">AI Plan</button>
+    <button data-tab="chat">Ask Aria</button>
+  </nav>
+
+  <!-- Overview -->
+  <section id="tab-overview" class="tab">
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Income</div><div class="stat-value" id="stIncome">—</div></div>
+      <div class="stat"><div class="stat-label">Spent</div><div class="stat-value" id="stSpent">—</div></div>
+      <div class="stat"><div class="stat-label">Remaining</div><div class="stat-value" id="stRemaining">—</div></div>
+      <div class="stat"><div class="stat-label">Savings rate</div><div class="stat-value" id="stRate">—</div></div>
+    </div>
+    <div class="card">
+      <h3>Spending by category</h3>
+      <div id="catBars"></div>
+    </div>
+  </section>
+
+  <!-- Expenses -->
+  <section id="tab-expenses" class="tab" hidden>
+    <form id="expenseForm" class="card">
+      <h3>Add expense</h3>
+      <div class="row">
+        <label>Category
+          <input name="category" list="cats" required placeholder="Food">
+          <datalist id="cats"><option>Food</option><option>Rent</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Health</option><option>Entertainment</option><option>Other</option></datalist>
+        </label>
+        <label>Amount<input name="amount" type="number" min="0.01" step="any" required placeholder="500"></label>
+      </div>
+      <label>Description (optional)<input name="description" placeholder="Lunch with friends"></label>
+      <button class="btn btn-primary" type="submit">Add expense</button>
+    </form>
+    <div class="card">
+      <h3>All expenses</h3>
+      <div id="expenseList"></div>
+    </div>
+  </section>
+
+  <!-- Goals -->
+  <section id="tab-goals" class="tab" hidden>
+    <form id="goalForm" class="card">
+      <h3>New savings goal</h3>
+      <label>Goal<input name="title" required placeholder="Emergency fund"></label>
+      <div class="row">
+        <label>Target amount<input name="target_amount" type="number" min="1" step="any" required></label>
+        <label>Already saved<input name="saved_amount" type="number" min="0" step="any" value="0"></label>
+        <label>Deadline (optional)<input name="deadline" type="date"></label>
+      </div>
+      <button class="btn btn-primary" type="submit">Add goal</button>
+    </form>
+    <div id="goalList"></div>
+  </section>
+
+  <!-- AI plan -->
+  <section id="tab-plan" class="tab" hidden>
+    <form id="planForm" class="card">
+      <h3>Generate an AI budget plan</h3>
+      <div class="row">
+        <label>Lifestyle
+          <select name="lifestyle"><option value="frugal">Frugal</option><option value="balanced" selected>Balanced</option><option value="comfortable">Comfortable</option></select>
+        </label>
+        <label>Priorities (comma separated)<input name="priorities" value="savings, food" required></label>
+      </div>
+      <button class="btn btn-primary" type="submit" id="planBtn">Generate plan</button>
+    </form>
+    <div id="planResult"></div>
+  </section>
+
+  <!-- Chat -->
+  <section id="tab-chat" class="tab" hidden>
+    <div class="card chat">
+      <div class="chat-log" id="chatLog">
+        <div class="msg bot">Hi! I'm Aria, your finance advisor. Ask me anything about your budget, spending or goals.</div>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input name="message" placeholder="e.g. How can I save more each month?" autocomplete="off" required>
+        <button class="btn btn-primary" type="submit" id="chatBtn">Send</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
